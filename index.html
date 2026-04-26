@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Calculadora Bob Esponja | Profissional</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', 'Poppins', 'Courier New', monospace;
+    }
+
+    body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        padding: 20px;
+    }
+
+    /* Fundo animado com imagem do Bob Esponja */
+    .animated-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -2;
+        background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+        animation: bgPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes bgPulse {
+        0% { filter: hue-rotate(0deg) brightness(1); }
+        50% { filter: hue-rotate(10deg) brightness(1.05); }
+        100% { filter: hue-rotate(0deg) brightness(1); }
+    }
+
+    /* Imagem do Bob Esponja com animação flutuante */
+    .spongebob-overlay {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 150px;
+        height: 150px;
+        z-index: -1;
+        opacity: 0.35;
+        transition: all 0.5s ease;
+        animation: floatBob 6s ease-in-out infinite, spinSlow 20s linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes floatBob {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(3deg); }
+    }
+
+    @keyframes spinSlow {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Versão alternativa: múltiplos elementos decorativos */
+    .bubbles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    .bubble {
+        position: absolute;
+        background: radial-gradient(circle, rgba(255,255,255,0.4), rgba(255,255,255,0.1));
+        border-radius: 50%;
+        animation: rise 12s infinite ease-in;
+    }
+
+    @keyframes rise {
+        0% {
+            bottom: -50px;
+            transform: translateX(0) scale(0.5);
+            opacity: 0;
+        }
+        20% {
+            opacity: 0.6;
+        }
+        80% {
+            opacity: 0.4;
+        }
+        100% {
+            bottom: 110%;
+            transform: translateX(40px) scale(1.2);
+            opacity: 0;
+        }
+    }
+
+    /* Container da calculadora */
+    .container {
+        background: rgba(10, 20, 30, 0.92);
+        backdrop-filter: blur(12px);
+        border-radius: 32px;
+        padding: 24px;
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(255, 215, 0, 0.3), 0 0 0 5px rgba(0, 0, 0, 0.2);
+        width: 380px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        animation: containerGlow 3s infinite alternate;
+    }
+
+    .container:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 50px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(255, 215, 0, 0.5);
+    }
+
+    @keyframes containerGlow {
+        0% { box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(255, 215, 0, 0.2); }
+        100% { box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), 0 0 0 4px rgba(255, 215, 0, 0.6); }
+    }
+
+    /* Relógio moderno */
+    .clock {
+        background: rgba(0, 0, 0, 0.7);
+        color: #ffe484;
+        text-align: center;
+        font-size: 1.6rem;
+        font-weight: bold;
+        padding: 10px;
+        border-radius: 60px;
+        margin-bottom: 20px;
+        letter-spacing: 3px;
+        font-family: 'Courier New', monospace;
+        text-shadow: 0 0 8px #ffaa00, 0 0 12px #ff6600;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 215, 0, 0.5);
+        transition: all 0.3s;
+    }
+
+    /* Display */
+    .display {
+        width: 100%;
+        height: 80px;
+        background: #0a0f1a;
+        color: #0ff7b3;
+        font-size: 2.5rem;
+        font-weight: bold;
+        font-family: 'Courier New', monospace;
+        text-align: right;
+        padding: 15px 18px;
+        border-radius: 20px;
+        margin-bottom: 20px;
+        border: none;
+        box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.6), 0 0 0 2px #ffcc44;
+        letter-spacing: 2px;
+        transition: 0.2s;
+        word-break: break-word;
+        overflow-x: auto;
+    }
+
+    .display:focus {
+        outline: none;
+        box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.6), 0 0 0 3px #ffa500;
+    }
+
+    /* Grid de botões */
+    .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+
+    button {
+        height: 68px;
+        border: none;
+        border-radius: 20px;
+        font-size: 1.4rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    button::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        transform: translate(-50%, -50%);
+        transition: width 0.4s, height 0.4s;
+    }
+
+    button:active::before {
+        width: 120px;
+        height: 120px;
+    }
+
+    button:active {
+        transform: scale(0.94);
+    }
+
+    .num {
+        background: linear-gradient(145deg, #2c2f36, #1a1d24);
+        color: #fff5e0;
+        border-bottom: 3px solid #ffcc44;
+    }
+
+    .num:hover {
+        background: linear-gradient(145deg, #3a3f48, #252a32);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 12px rgba(0, 0, 0, 0.4);
+        border-bottom-color: #ffaa33;
+    }
+
+    .op {
+        background: linear-gradient(145deg, #ff8c42, #f06c00);
+        color: white;
+        border-bottom: 3px solid #ffdd99;
+        text-shadow: 0 1px 2px black;
+    }
+
+    .op:hover {
+        background: linear-gradient(145deg, #ff9e5e, #ff7c22);
+        transform: translateY(-2px);
+    }
+
+    .equal {
+        background: linear-gradient(145deg, #00c86f, #00994d);
+        color: white;
+        border-bottom: 3px solid #aaffdd;
+        grid-column: span 2;
+    }
+
+    .equal:hover {
+        background: linear-gradient(145deg, #00e085, #00b359);
+    }
+
+    .clear {
+        background: linear-gradient(145deg, #e63946, #b91c2c);
+        color: white;
+        border-bottom: 3px solid #ffaa99;
+    }
+
+    .clear:hover {
+        background: linear-gradient(145deg, #ff5a6e, #d32f3f);
+    }
+
+    /* Botão especial sqrt, percentual etc */
+    .special {
+        background: linear-gradient(145deg, #4a6fa5, #2c4c7c);
+        color: #ffeaa7;
+        font-size: 1.2rem;
+    }
+
+    /* Responsividade */
+    @media (max-width: 450px) {
+        .container {
+            width: 90%;
+            padding: 18px;
+        }
+        button {
+            height: 60px;
+            font-size: 1.2rem;
+        }
+        .display {
+            font-size: 1.8rem;
+            height: 70px;
+        }
+        .clock {
+            font-size: 1.2rem;
+        }
+        .spongebob-overlay {
+            width: 100px;
+            height: 100px;
+            opacity: 0.3;
+        }
+    }
+
+    /* Indicador de histórico */
+    .history-hint {
+        text-align: right;
+        font-size: 0.7rem;
+        color: #ffdd99;
+        margin-top: 10px;
+        opacity: 0.8;
+        font-family: monospace;
+        padding: 5px;
+    }
+</style>
+</head>
+<body>
+
+<div class="animated-bg"></div>
+
+<!-- Fundo com imagem do Bob Esponja usando emoji/ SVG estilizado e animação -->
+<div class="spongebob-overlay">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%; filter: drop-shadow(0 0 6px gold);">
+        <rect x="30" y="40" width="140" height="120" rx="20" fill="#F7D44A" stroke="#CD9B1D" stroke-width="4"/>
+        <!-- Olhos -->
+        <circle cx="75" cy="85" r="18" fill="white" stroke="#333" stroke-width="2"/>
+        <circle cx="125" cy="85" r="18" fill="white" stroke="#333" stroke-width="2"/>
+        <circle cx="80" cy="82" r="7" fill="#1E2A3E"/>
+        <circle cx="130" cy="82" r="7" fill="#1E2A3E"/>
+        <circle cx="83" cy="79" r="2.5" fill="white"/>
+        <circle cx="133" cy="79" r="2.5" fill="white"/>
+        <!-- Sobrancelhas -->
+        <line x1="60" y1="65" x2="85" y2="72" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/>
+        <line x1="140" y1="65" x2="115" y2="72" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/>
+        <!-- Sorriso -->
+        <path d="M75 115 Q100 140 125 115" fill="none" stroke="#AD6B35" stroke-width="4" stroke-linecap="round"/>
+        <!-- Sardinhas -->
+        <circle cx="55" cy="110" r="3" fill="#D48C2C"/>
+        <circle cx="145" cy="110" r="3" fill="#D48C2C"/>
+        <circle cx="100" cy="135" r="3" fill="#D48C2C"/>
+        <!-- Dentes -->
+        <rect x="92" y="116" width="8" height="10" fill="white" stroke="#999" stroke-width="1"/>
+        <rect x="100" y="116" width="8" height="10" fill="white" stroke="#999" stroke-width="1"/>
+        <!-- Calça e cinto -->
+        <rect x="35" y="145" width="130" height="15" rx="3" fill="#8B4513"/>
+        <rect x="85" y="145" width="30" height="15" fill="#4A2F1A"/>
+        <rect x="95" y="140" width="10" height="10" fill="#DAA520"/>
+    </svg>
+</div>
+
+<!-- Bolhas animadas -->
+<div class="bubbles" id="bubbles"></div>
+
+<div class="container">
+    <div class="clock" id="clock">00:00:00</div>
+    <input type="text" id="display" class="display" disabled aria-label="visor da calculadora">
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">AC</button>
+        <button class="special" onclick="addValue('(')">(</button>
+        <button class="special" onclick="addValue(')')">)</button>
+        <button class="op" onclick="addValue('/')">÷</button>
+
+        <button class="num" onclick="addValue('7')">7</button>
+        <button class="num" onclick="addValue('8')">8</button>
+        <button class="num" onclick="addValue('9')">9</button>
+        <button class="op" onclick="addValue('*')">×</button>
+
+        <button class="num" onclick="addValue('4')">4</button>
+        <button class="num" onclick="addValue('5')">5</button>
+        <button class="num" onclick="addValue('6')">6</button>
+        <button class="op" onclick="addValue('-')">−</button>
+
+        <button class="num" onclick="addValue('1')">1</button>
+        <button class="num" onclick="addValue('2')">2</button>
+        <button class="num" onclick="addValue('3')">3</button>
+        <button class="op" onclick="addValue('+')">+</button>
+
+        <button class="num" onclick="addValue('0')">0</button>
+        <button class="num" onclick="addValue('00')">00</button>
+        <button class="num" onclick="addValue('.')">.</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+        <!-- Botões extras profissionais -->
+        <button class="special" onclick="calculateSqrt()">√</button>
+        <button class="special" onclick="calculatePercent()">%</button>
+        <button class="special" onclick="deleteLast()">⌫</button>
+        <button class="special" onclick="toggleNegative()">+/-</button>
+    </div>
+    <div class="history-hint" id="historyMsg">✨ Bob Esponja calcula com alegria!</div>
+</div>
+
+<script>
+    // Obter elementos
+    const displayInput = document.getElementById("display");
+    const historyMsg = document.getElementById("historyMsg");
+    
+    // Função principal de adicionar valor com segurança
+    function addValue(value) {
+        let current = displayInput.value;
+        // Prevenir múltiplos pontos consecutivos
+        if (value === '.') {
+            const lastNumber = current.split(/[\+\-\*\/\(\)]/).pop();
+            if (lastNumber.includes('.')) return;
+        }
+        // Evitar operadores consecutivos desnecessários (estética)
+        if (['+', '-', '*', '/'].includes(value) && current !== "") {
+            const lastChar = current.slice(-1);
+            if (['+', '-', '*', '/', '.'].includes(lastChar)) {
+                // substitui operador
+                displayInput.value = current.slice(0, -1) + value;
+                return;
+            }
+        }
+        displayInput.value += value;
+        // feedback visual
+        historyMsg.innerText = "🧽 Digitando... " + (displayInput.value || "0");
+        setTimeout(() => {
+            if (!displayInput.value) historyMsg.innerText = "✨ Bob Esponja calcula com alegria!";
+            else historyMsg.innerText = "📐 Fórmula: " + displayInput.value;
+        }, 800);
+    }
+
+    // Limpar tudo
+    function clearDisplay() {
+        displayInput.value = "";
+        historyMsg.innerText = "🧹 Limpo! Vamos calcular!";
+        setTimeout(() => {
+            if (!displayInput.value) historyMsg.innerText = "✨ Bob Esponja calcula com alegria!";
+        }, 1500);
+    }
+
+    // Apagar último caractere
+    function deleteLast() {
+        let current = displayInput.value;
+        if (current.length > 0) {
+            displayInput.value = current.slice(0, -1);
+            historyMsg.innerText = "⌫ Apagado: " + (displayInput.value || "vazio");
+        } else {
+            historyMsg.innerText = "❓ Nada para apagar!";
+        }
+        setTimeout(() => {
+            if (!displayInput.value) historyMsg.innerText = "✨ Bob Esponja calcula com alegria!";
+            else historyMsg.innerText = "📐 Fórmula: " + displayInput.value;
+        }, 1000);
+    }
+
+    // Inverter sinal (toggle negativo)
+    function toggleNegative() {
+        let current = displayInput.value;
+        if (current === "") return;
+        // Verifica se existe um número no final da expressão
+        let match = current.match(/(\d+(?:\.\d+)?)$/);
+        if (match) {
+            let lastNum = match[0];
+            let startIdx = current.lastIndexOf(lastNum);
+            let toggled = (parseFloat(lastNum) * -1).toString();
+            let newExpr = current.substring(0, startIdx) + toggled;
+            displayInput.value = newExpr;
+            historyMsg.innerText = "➕➖ Inversão: " + toggled;
+        } else {
+            // se não achar número simples, tenta adicionar - na frente
+            if (/[+\-*\/]$/.test(current) || current === "") {
+                displayInput.value += "-";
+            } else {
+                // tentativa inteligente
+                displayInput.value = "(-" + current + ")";
+            }
+        }
+        setTimeout(() => {
+            if (displayInput.value) historyMsg.innerText = "📐 Fórmula: " + displayInput.value;
+        }, 800);
+    }
+
+    // Raiz quadrada
+    function calculateSqrt() {
+        let current = displayInput.value;
+        if (current === "") {
+            displayInput.value = "Erro";
+            historyMsg.innerText = "🧽 Digite um número antes!";
+            setTimeout(() => clearDisplay(), 800);
+            return;
+        }
+        try {
+            // Extrai o último número ou expressão entre parênteses para a raiz
+            let numMatch = current.match(/(\d+(?:\.\d+)?|\([^()]+\))$/);
+            let target = numMatch ? numMatch[0] : current;
+            let numericVal;
+            if (target.startsWith('(') && target.endsWith(')')) {
+                numericVal = eval(target.slice(1, -1));
+            } else {
+                numericVal = parseFloat(target);
+            }
+            if (isNaN(numericVal)) throw new Error();
+            let sqrtVal = Math.sqrt(numericVal);
+            if (isNaN(sqrtVal)) throw new Error();
+            // Substitui o último número/expressão pelo resultado da raiz
+            if (numMatch) {
+                let newExpr = current.slice(0, current.lastIndexOf(target)) + sqrtVal;
+                displayInput.value = newExpr;
+                historyMsg.innerText = `√(${target}) = ${sqrtVal}`;
+            } else {
+                displayInput.value = sqrtVal;
+            }
+        } catch {
+            displayInput.value = "Erro√";
+            historyMsg.innerText = "🧽 Bob não conseguiu calcular a raiz!";
+            setTimeout(() => clearDisplay(), 1000);
+        }
+    }
+
+    // Calcular percentual sobre o último número
+    function calculatePercent() {
+        let current = displayInput.value;
+        if (current === "") {
+            displayInput.value = "0";
+            return;
+        }
+        try {
+            let lastNumMatch = current.match(/(\d+(?:\.\d+)?)$/);
+            if (lastNumMatch) {
+                let lastNumber = parseFloat(lastNumMatch[0]);
+                let percentValue = lastNumber / 100;
+                let newExpression = current.slice(0, current.lastIndexOf(lastNumMatch[0])) + percentValue;
+                displayInput.value = newExpression;
+                historyMsg.innerText = `${lastNumber}% = ${percentValue}`;
+            } else {
+                // tentativa com expressão
+                let result = eval(current) / 100;
+                displayInput.value = result;
+                historyMsg.innerText = `${current}% = ${result}`;
+            }
+        } catch {
+            displayInput.value = "Erro%";
+            historyMsg.innerText = "Use um número válido!";
+            setTimeout(() => clearDisplay(), 900);
+        }
+    }
+
+    // Cálculo principal com tratamento avançado
+    function calculate() {
+        let expression = displayInput.value;
+        if (expression === "") {
+            displayInput.value = "0";
+            historyMsg.innerText = "🧽 Nada para calcular!";
+            return;
+        }
+        
+        // Tratamento visual para × e ÷ → * e /
+        let cleanExpr = expression.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+        
+        try {
+            // Validação de segurança
+            if (/[^0-9+\-*/().% ]/.test(cleanExpr)) throw new Error("Caractere inválido");
+            let result = eval(cleanExpr);
+            // Verifica se resultado é finito
+            if (!isFinite(result)) throw new Error("Infinito");
+            // Arredondamento para evitar decimais absurdos (até 8 casas)
+            if (typeof result === 'number' && !Number.isInteger(result)) {
+                result = parseFloat(result.toFixed(8));
+            }
+            let resultStr = String(result);
+            displayInput.value = resultStr;
+            historyMsg.innerText = `🧽 Resultado: ${resultStr}  |  Bob Aprovou!`;
+            
+            // Efeito bônus: piscar container
+            const container = document.querySelector('.container');
+            container.style.transform = 'scale(1.01)';
+            setTimeout(() => { container.style.transform = ''; }, 150);
+        } catch (error) {
+            displayInput.value = "Erro!";
+            historyMsg.innerText = "😭 Expressão inválida! Tente novamente, amigo!";
+            setTimeout(() => {
+                if (displayInput.value === "Erro!") clearDisplay();
+            }, 1200);
+        }
+    }
+
+    // Relógio animado atualizado
+    function updateClock() {
+        let now = new Date();
+        let h = String(now.getHours()).padStart(2, '0');
+        let m = String(now.getMinutes()).padStart(2, '0');
+        let s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById("clock").innerHTML = `⏰ ${h}:${m}:${s} 🧽`;
+    }
+    
+    setInterval(updateClock, 1000);
+    updateClock();
+    
+    // Criar bolhas animadas no fundo com maior dinamismo
+    function createBubbles() {
+        const bubblesContainer = document.getElementById('bubbles');
+        for (let i = 0; i < 35; i++) {
+            let bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            let size = Math.random() * 50 + 15;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.left = Math.random() * 100 + '%';
+            bubble.style.animationDuration = Math.random() * 8 + 5 + 's';
+            bubble.style.animationDelay = Math.random() * 5 + 's';
+            bubble.style.opacity = Math.random() * 0.4 + 0.1;
+            bubblesContainer.appendChild(bubble);
+        }
+    }
+    createBubbles();
+    
+    // Teclado interativo (extra profissional)
+    document.addEventListener('keydown', function(e) {
+        const key = e.key;
+        const validKeys = ['0','1','2','3','4','5','6','7','8','9','+','-','*','/','.','(',')','%','Enter','Backspace','Delete','Escape'];
+        if (validKeys.includes(key)) {
+            e.preventDefault();
+            if (key === 'Enter') calculate();
+            else if (key === 'Backspace') deleteLast();
+            else if (key === 'Delete') clearDisplay();
+            else if (key === 'Escape') clearDisplay();
+            else {
+                let mapped = key;
+                if (key === '*') mapped = '*';
+                if (key === '/') mapped = '/';
+                addValue(mapped);
+            }
+        }
+    });
+    
+    // Exibir mensagem inicial
+    setTimeout(() => {
+        historyMsg.innerText = "🧽 Bob Esponja + Calculadora Profissional! 😍";
+    }, 500);
+</script>
+</body>
+</html>
